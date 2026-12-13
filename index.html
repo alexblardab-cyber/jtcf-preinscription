@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pré-inscription – Rémunération de formation – JT Conseil Formation</title>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
   :root{--navy:#1b2a4a;--gold:#c9a227;--bg:#f5f6fa;--txt:#1f2430;--muted:#5b6275;--err:#b3261e;--ok:#1e7a3c;--line:#d9dce5}
   *{box-sizing:border-box}
@@ -60,7 +61,7 @@
       <li>Vous pouvez photographier les documents avec votre téléphone. Vérifiez que la photo est nette et que le document est entier.</li>
       <li>Les champs marqués d'une <span class="req">*</span> sont obligatoires.</li>
     </ul>
-    Si vous avez une difficulté, appelez-nous au <strong>06 92 24 21 57</strong>.
+    Si vous avez une difficulté, appelez-nous au <strong>0692 40 30 33</strong>.
   </div>
 
   <form id="form" novalidate>
@@ -169,7 +170,7 @@
     <!-- 5. DOCUMENTS -->
     <fieldset>
       <legend><span class="step">5</span>Vos documents</legend>
-      <div class="note">Formats acceptés : photo (JPG, PNG) ou PDF. Une photo par document, nette et entière.</div>
+      <div class="note">Formats acceptés : photo (JPG, PNG) ou PDF. Chaque document est converti automatiquement en PDF. Pour un recto verso, sélectionnez les deux photos en même temps.</div>
 
       <div class="file" data-key="identite" data-req="1"><label>Pièce d'identité en cours de validité, recto et verso <span class="req">*</span><span class="help">Carte d'identité ou passeport (ou titre de séjour). Vous pouvez joindre deux photos pour le recto et le verso.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
 
@@ -204,7 +205,7 @@
     </fieldset>
   </form>
 </main>
-<footer>SARL JT CONSEIL FORMATION · SIRET 910 304 567 00043 · 06 92 24 21 57</footer>
+<footer>SARL JT CONSEIL FORMATION · SIRET 910 304 567 00043 · 0692 40 30 33</footer>
 
 <script>
 /* === À RENSEIGNER : l'URL de déploiement de votre script Apps Script (se termine par /exec) === */
@@ -229,30 +230,51 @@ form.addEventListener("change",()=>{
 
 /* --- préparation des fichiers (photos réduites pour l'envoi) --- */
 function readAsDataURL(f){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f);});}
-async function shrinkImage(file){
+async function imageToJpegBytes(file){
   const url=await readAsDataURL(file);
-  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url;});
-  const max=2000, s=Math.min(1,max/Math.max(img.width,img.height));
-  const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  return {name:file.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:c.toDataURL("image/jpeg",0.82).split(",")[1]};
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("Impossible de lire l'image « "+file.name+" ». Prenez une photo au format JPG ou PNG."));i.src=url;});
+  /* Compression progressive : vise environ 200 Ko par page, en restant lisible */
+  const essais=[[1400,0.6],[1200,0.5],[1000,0.45]];
+  let b64="";
+  for(const [max,q] of essais){
+    const s=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+    b64=c.toDataURL("image/jpeg",q).split(",")[1];
+    if(b64.length*0.75<=200*1024) break;
+  }
+  return Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+}
+/* Regroupe toutes les photos / PDF d'une pièce dans un seul PDF (format A4) */
+async function buildPdf(fileList){
+  if(!window.PDFLib) throw new Error("La conversion en PDF n'a pas pu se charger. Vérifiez votre connexion internet et rechargez la page.");
+  const {PDFDocument}=PDFLib, out=await PDFDocument.create(), A4=[595.28,841.89], m=28;
+  for(const f of fileList){
+    if(f.type==="application/pdf"){
+      if(f.size>MAX_FILE) throw new Error("Le fichier « "+f.name+" » dépasse 8 Mo.");
+      const src=await PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});
+      (await out.copyPages(src,src.getPageIndices())).forEach(pg=>out.addPage(pg));
+    }else if(f.type.startsWith("image/")||/\.(jpe?g|png|heic|webp)$/i.test(f.name)){
+      const jpg=await out.embedJpg(await imageToJpegBytes(f));
+      const page=out.addPage(A4), k=Math.min((A4[0]-2*m)/jpg.width,(A4[1]-2*m)/jpg.height);
+      const w=jpg.width*k,h=jpg.height*k;
+      page.drawImage(jpg,{x:(A4[0]-w)/2,y:A4[1]-m-h,width:w,height:h});
+    }else throw new Error("Format non accepté : « "+f.name+" ». Utilisez une photo ou un PDF.");
+  }
+  return out.saveAsBase64({useObjectStreams:true});
 }
 document.querySelectorAll(".file").forEach(box=>{
   const input=box.querySelector("input[type=file]"), st=box.querySelector(".st"), key=box.dataset.key;
   input.addEventListener("change",async()=>{
-    st.textContent="Préparation…";box.classList.remove("done");files[key]=[];
+    st.style.color="";st.textContent="Conversion en PDF…";box.classList.remove("done");files[key]=[];
     try{
-      for(const f of input.files){
-        if(f.type==="application/pdf"){
-          if(f.size>MAX_FILE) throw new Error("Le fichier « "+f.name+" » dépasse 8 Mo.");
-          files[key].push({name:f.name,type:f.type,data:(await readAsDataURL(f)).split(",")[1]});
-        }else if(f.type.startsWith("image/")){
-          files[key].push(await shrinkImage(f));
-        }else throw new Error("Format non accepté : « "+f.name+" ». Utilisez une photo ou un PDF.");
-      }
-      if(files[key].length){box.classList.add("done");st.textContent="✔ "+files[key].length+" fichier(s) prêt(s)";}
-      else st.textContent="";
-    }catch(e){files[key]=[];input.value="";st.textContent=e.message;st.style.color="var(--err)";}
+      const list=[...input.files];
+      if(list.length){
+        files[key]=[{name:key+".pdf",type:"application/pdf",data:await buildPdf(list)}];
+        const ko=Math.max(1,Math.round(files[key][0].data.length*0.75/1024));
+        box.classList.add("done");st.textContent="✔ Document prêt en PDF"+(list.length>1?" ("+list.length+" fichiers réunis)":"")+" – "+(ko>=1024?(ko/1024).toFixed(1)+" Mo":ko+" Ko");
+      }else st.textContent="";
+    }catch(e){files[key]=[];input.value="";st.textContent=e.message||"Le document n'a pas pu être préparé.";st.style.color="var(--err)";}
   });
 });
 
@@ -283,19 +305,19 @@ form.addEventListener("submit",async ev=>{
   data.nir=data.nir.replace(/\s/g,"");
   const docs={};let total=0;
   Object.keys(files).forEach(k=>{const box=form.querySelector('.file[data-key="'+k+'"]');if(box.classList.contains("hidden"))return;docs[k]=files[k];files[k].forEach(f=>total+=f.data.length*0.75);});
-  if(total>MAX_TOTAL){msg.className="ko";msg.textContent="Les documents sont trop lourds pour un seul envoi. Envoyez plutôt des photos que des PDF scannés, ou contactez-nous au 06 92 24 21 57.";return;}
+  if(total>MAX_TOTAL){msg.className="ko";msg.textContent="Les documents sont trop lourds pour un seul envoi. Envoyez plutôt des photos que des PDF scannés, ou contactez-nous au 0692 40 30 33.";return;}
   const btn=document.getElementById("btn");btn.disabled=true;btn.textContent="Envoi en cours… ne fermez pas la page";
   try{
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"preinscription",data,docs})});
     form.querySelectorAll("fieldset").forEach(f=>f.style.display="none");
     msg.className="ok";msg.style.display="block";
-    msg.innerHTML="<strong>Merci, votre pré-inscription a bien été envoyée.</strong><br>Nous allons préparer votre dossier et vous recontacter si un document manque. Pour toute question : 06 92 24 21 57.";
+    msg.innerHTML="<strong>Merci, votre pré-inscription a bien été envoyée.</strong><br>Nous allons préparer votre dossier et vous recontacter si un document manque. Pour toute question : 0692 40 30 33.";
     form.querySelector("fieldset:last-of-type").style.display="block";
     form.querySelector("fieldset:last-of-type").querySelectorAll(".f,.rgpd,button").forEach(e=>e.style.display="none");
     window.scrollTo({top:0,behavior:"smooth"});
   }catch(e){
     btn.disabled=false;btn.textContent="Envoyer ma pré-inscription";
-    msg.className="ko";msg.textContent="L'envoi n'a pas abouti. Vérifiez votre connexion internet et réessayez. Si le problème continue, appelez le 06 92 24 21 57.";
+    msg.className="ko";msg.textContent="L'envoi n'a pas abouti. Vérifiez votre connexion internet et réessayez. Si le problème continue, appelez le 0692 40 30 33.";
   }
 });
 </script>
