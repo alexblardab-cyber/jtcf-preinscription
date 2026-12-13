@@ -15,29 +15,38 @@
   main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
   .intro{background:#fff;border-left:4px solid var(--gold);padding:14px 16px;border-radius:6px;margin-bottom:18px}
   .intro ul{margin:8px 0 0;padding-left:20px}
-  fieldset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 16px 6px;margin:0 0 18px}
+  fieldset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 16px 6px;margin:0 0 18px;min-width:0}
   legend{font-weight:700;color:var(--navy);font-size:1.1rem;padding:0 6px}
   .step{display:inline-block;background:var(--gold);color:var(--navy);border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:.9rem;margin-right:6px}
+  h3.sub{font-size:1rem;color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:3px;margin:20px 0 12px}
   label{display:block;font-weight:600;margin:0 0 4px}
   .help{display:block;font-weight:400;color:var(--muted);font-size:.88rem;margin-top:1px}
   .f{margin-bottom:16px}
   input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid #b9bfcc;border-radius:7px;font-size:1rem;background:#fff;color:var(--txt)}
+  input:disabled{background:#eef0f4}
   textarea{min-height:90px;resize:vertical}
   input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,162,39,.45);border-color:var(--navy)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:560px){.row,.row3{grid-template-columns:1fr}}
   .choices label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
   .choices input{margin-top:5px;width:18px;height:18px;flex:none}
+  .inline{display:flex;gap:22px;flex-wrap:wrap}
+  .indent{margin-left:26px}
   .req{color:var(--err)}
   .note{background:#fff8e1;border:1px solid #f0d77a;border-radius:7px;padding:10px 12px;font-size:.92rem;margin:6px 0 14px}
   .file{border:1px dashed #9aa3b8;border-radius:8px;padding:12px;margin-bottom:14px;background:#fbfcfe}
   .file input[type=file]{width:100%;margin-top:6px;font-size:.95rem}
   .file .st{font-size:.88rem;margin-top:6px;color:var(--muted)}
   .file.done{border-style:solid;border-color:var(--ok);background:#f2faf4}
+  .rowbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px 2px;margin-bottom:10px;background:#fbfcfe;position:relative}
+  .rowbox .f{margin-bottom:10px}
+  .rowbox .del{position:absolute;top:6px;right:8px;background:none;color:var(--err);width:auto;padding:4px 8px;font-size:.85rem;font-weight:600}
   .hidden{display:none}
   .error{color:var(--err);font-size:.9rem;margin-top:4px}
   .invalid{border-color:var(--err)!important}
   button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:15px 22px;font-size:1.05rem;font-weight:700;width:100%;cursor:pointer}
+  button.add{background:#fff;color:var(--navy);border:2px dashed var(--navy);padding:10px;font-size:.95rem}
   button:disabled{opacity:.6;cursor:wait}
   #msg{margin-top:14px;padding:14px;border-radius:8px;display:none}
   #msg.ok{display:block;background:#e7f5ec;border:1px solid var(--ok);color:#0f4a24}
@@ -55,187 +64,385 @@
 <main>
   <div class="intro">
     <strong>Bonjour,</strong><br>
-    Ce formulaire nous permet de préparer votre dossier de rémunération pendant la formation. Il faut environ 15 minutes pour le remplir.
+    Ce formulaire nous permet de préparer votre dossier de rémunération pendant la formation. Il faut environ 20 minutes pour le remplir.
     <ul>
-      <li>Préparez vos documents : pièce d'identité, attestation de carte Vitale, RIB à votre nom et attestation France Travail.</li>
-      <li>Vous pouvez photographier les documents avec votre téléphone. Vérifiez que la photo est nette et que le document est entier.</li>
-      <li>Les champs marqués d'une <span class="req">*</span> sont obligatoires.</li>
+      <li>Préparez votre pièce d'identité, votre attestation de carte Vitale, votre RIB et votre attestation France Travail.</li>
+      <li>Vous pouvez photographier les documents avec votre téléphone : ils seront transformés en PDF automatiquement.</li>
+      <li>Seuls les champs marqués d'une <span class="req">*</span> sont obligatoires. S'il vous manque une information ou un document, envoyez quand même le formulaire : nous compléterons ensemble.</li>
     </ul>
     Si vous avez une difficulté, appelez-nous au <strong>0692 40 30 33</strong>.
   </div>
 
   <form id="form" novalidate>
 
-    <!-- 1. IDENTITÉ -->
-    <fieldset>
-      <legend><span class="step">1</span>Votre identité</legend>
-      <div class="note">Écrivez vos nom et prénoms <strong>exactement comme sur votre pièce d'identité</strong>, dans le même ordre.</div>
-      <div class="row">
-        <div class="f"><label for="nomUsage">Nom d'usage <span class="req">*</span><span class="help">Le nom que vous utilisez au quotidien</span></label><input type="text" id="nomUsage" name="nomUsage" required autocomplete="family-name"></div>
-        <div class="f"><label for="nomNaissance">Nom de naissance<span class="help">Seulement s'il est différent</span></label><input type="text" id="nomNaissance" name="nomNaissance"></div>
-      </div>
-      <div class="f"><label for="prenoms">Tous vos prénoms, dans l'ordre de l'état civil <span class="req">*</span><span class="help">Exemple : Marie Annick Josiane</span></label><input type="text" id="prenoms" name="prenoms" required></div>
-      <div class="row">
-        <div class="f"><label for="sexe">Sexe <span class="req">*</span></label><select id="sexe" name="sexe" required><option value="">— Choisir —</option><option>Femme</option><option>Homme</option></select></div>
-        <div class="f"><label for="dateNaissance">Date de naissance <span class="req">*</span></label><input type="date" id="dateNaissance" name="dateNaissance" required></div>
-      </div>
-      <div class="row">
-        <div class="f"><label for="communeNaissance">Commune de naissance <span class="req">*</span></label><input type="text" id="communeNaissance" name="communeNaissance" required></div>
-        <div class="f"><label for="paysNaissance">Département ou pays de naissance <span class="req">*</span></label><input type="text" id="paysNaissance" name="paysNaissance" required placeholder="Ex. : 974 – La Réunion"></div>
-      </div>
-      <div class="f"><label for="nationalite">Nationalité <span class="req">*</span></label>
-        <select id="nationalite" name="nationalite" required><option value="">— Choisir —</option><option>Française</option><option>Union européenne</option><option>Autre nationalité</option></select></div>
-      <div class="f"><label for="nir">Numéro de sécurité sociale <span class="req">*</span><span class="help">15 chiffres, il est écrit sur votre carte Vitale</span></label><input type="text" id="nir" name="nir" required inputmode="numeric" maxlength="21" placeholder="1 23 45 67 890 123 45"></div>
-    </fieldset>
+  <!-- ===================== 1. DONNÉES DU STAGIAIRE (onglet DEFI) ===================== -->
+  <fieldset>
+    <legend><span class="step">1</span>Vos données personnelles</legend>
 
-    <!-- 2. COORDONNÉES -->
-    <fieldset>
-      <legend><span class="step">2</span>Vos coordonnées</legend>
-      <div class="f"><label for="adresse">Adresse <span class="req">*</span></label><input type="text" id="adresse" name="adresse" required autocomplete="street-address"></div>
-      <div class="row">
-        <div class="f"><label for="cp">Code postal <span class="req">*</span></label><input type="text" id="cp" name="cp" required inputmode="numeric" maxlength="5"></div>
-        <div class="f"><label for="commune">Commune <span class="req">*</span></label><input type="text" id="commune" name="commune" required></div>
+    <h3 class="sub">État civil</h3>
+    <div class="note">Écrivez vos nom et prénoms <strong>exactement comme sur votre pièce d'identité</strong>.</div>
+    <div class="f"><label>Civilité <span class="req">*</span></label>
+      <div class="choices inline">
+        <label><input type="radio" name="civilite" value="M." required data-col="Civilité"> M.</label>
+        <label><input type="radio" name="civilite" value="Mme" data-col="Civilité"> Mme</label>
+      </div></div>
+    <div class="row">
+      <div class="f"><label for="nomNaissance">Nom de naissance <span class="req">*</span></label><input type="text" id="nomNaissance" name="nomNaissance" required data-col="Nom de naissance" data-upper></div>
+      <div class="f"><label for="nomUsage">Nom d'usage<span class="help">Nom marital par exemple, s'il est différent</span></label><input type="text" id="nomUsage" name="nomUsage" data-col="Nom d'usage" data-upper></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="prenom">Premier prénom <span class="req">*</span><span class="help">Le premier prénom écrit sur votre pièce d'identité</span></label><input type="text" id="prenom" name="prenom" required data-col="Prénom"></div>
+      <div class="f"><label for="autresPrenoms">Autres prénoms<span class="help">Dans l'ordre de la pièce d'identité</span></label><input type="text" id="autresPrenoms" name="autresPrenoms" data-col="Autres prénoms"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="dateNaissance">Date de naissance <span class="req">*</span></label><input type="date" id="dateNaissance" name="dateNaissance" required data-col="Date de naissance"></div>
+      <div class="f"><label for="paysNaissance">Pays de naissance <span class="req">*</span></label><input type="text" id="paysNaissance" name="paysNaissance" required value="France" data-col="Pays de naissance"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="deptNaissance">Département de naissance <span class="req">*</span></label>
+        <select id="deptNaissance" name="deptNaissance" required data-col="Département de naissance">
+          <option value="">— Choisir —</option><option>974 La Réunion</option><option>976 Mayotte</option><option>971 Guadeloupe</option><option>972 Martinique</option><option>973 Guyane</option>
+          <option>Autre département de France (précisez dans « Lieu de naissance »)</option><option>099 Étranger</option>
+        </select></div>
+      <div class="f"><label for="lieuNaissance">Lieu de naissance (commune)</label><input type="text" id="lieuNaissance" name="lieuNaissance" data-col="Lieu de naissance"></div>
+    </div>
+    <div class="f"><label>Nationalité <span class="req">*</span></label>
+      <div class="choices inline">
+        <label><input type="radio" name="nationalite" value="Française" required data-col="Nationalité"> Française</label>
+        <label><input type="radio" name="nationalite" value="Union européenne" data-col="Nationalité"> Union européenne</label>
+        <label><input type="radio" name="nationalite" value="Autre" data-col="Nationalité"> Autre</label>
+      </div></div>
+    <div class="f hidden" id="blocNatAutre"><label for="nationalitePrecision">Précisez votre nationalité <span class="req">*</span></label><input type="text" id="nationalitePrecision" name="nationalitePrecision" data-col="Nationalité (à préciser)" data-reqvis></div>
+
+    <div class="row">
+      <div class="f"><label for="situationFam">Situation familiale <span class="req">*</span></label>
+        <select id="situationFam" name="situationFam" required data-col="Situation familiale"><option value="">— Choisir —</option>
+          <option>Célibataire</option><option>Marié(e)</option><option>Pacsé(e)</option><option>Vie maritale / concubinage</option><option>Séparé(e)</option><option>Divorcé(e)</option><option>Veuf / Veuve</option>
+        </select></div>
+      <div class="f"><label for="enfants">Nombre d'enfants</label><input type="number" id="enfants" name="enfants" min="0" step="1" value="0" data-col="Nombre d'enfants"></div>
+    </div>
+    <div class="f"><label for="enfantsCharge">Nombre d'enfants à charge<span class="help">Les enfants qui vivent avec vous et dont vous vous occupez financièrement.</span></label><input type="number" id="enfantsCharge" name="enfantsCharge" min="0" step="1" value="0" data-col="Nombre d'enfants à charge"></div>
+
+    <div class="f"><label for="nir">Numéro de sécurité sociale (15 chiffres) <span class="req">*</span><span class="help">Il est écrit sur votre carte Vitale. Les 2 derniers chiffres sont la clé.</span></label><input type="text" id="nir" name="nir" required inputmode="numeric" maxlength="21" placeholder="2 90 01 97 411 123 45" data-col="Numéro de sécurité sociale"></div>
+    <div class="row">
+      <div class="f"><label for="telPortable">Téléphone portable <span class="req">*</span></label><input type="tel" id="telPortable" name="telPortable" required autocomplete="tel" placeholder="0692 ..." data-col="Téléphone portable"></div>
+      <div class="f"><label for="telFixe">Téléphone fixe</label><input type="tel" id="telFixe" name="telFixe" data-col="Téléphone fixe"></div>
+    </div>
+    <div class="f"><label for="email">Adresse e-mail</label><input type="email" id="email" name="email" autocomplete="email" data-col="Adresse électronique"></div>
+
+    <h3 class="sub">Adresse du domicile</h3>
+    <div class="row3">
+      <div class="f"><label for="d_numVoie">N° de voie</label><input type="text" id="d_numVoie" name="d_numVoie" data-col="Domicile – N° voie"></div>
+      <div class="f"><label for="d_indice">Bis, ter…</label><select id="d_indice" name="d_indice" data-col="Domicile – Indice (bis, ter…)"><option value=""></option><option>Bis</option><option>Ter</option><option>Quater</option><option>A</option><option>B</option><option>C</option></select></div>
+      <div class="f"><label for="d_typeVoie">Type de voie</label><select id="d_typeVoie" name="d_typeVoie" data-col="Domicile – Type de voie"><option value=""></option><option>Rue</option><option>Chemin</option><option>Allée</option><option>Avenue</option><option>Boulevard</option><option>Impasse</option><option>Route</option><option>Ruelle</option><option>Sentier</option><option>Lotissement</option><option>Résidence</option><option>Cité</option><option>Place</option><option>Quartier</option><option>Autre</option></select></div>
+    </div>
+    <div class="f"><label for="d_libelleVoie">Nom de la voie<span class="help">Exemple : des Bougainvilliers</span></label><input type="text" id="d_libelleVoie" name="d_libelleVoie" data-col="Domicile – Libellé voie"></div>
+    <div class="row">
+      <div class="f"><label for="d_appart">N° d'appartement, point de remise</label><input type="text" id="d_appart" name="d_appart" data-col="Domicile – N° appart / point de remise"></div>
+      <div class="f"><label for="d_batiment">Entrée, bâtiment, immeuble</label><input type="text" id="d_batiment" name="d_batiment" data-col="Domicile – Entrée / bâtiment / imm."></div>
+    </div>
+    <div class="f"><label for="d_lieuDit">Lieu-dit ou boîte postale</label><input type="text" id="d_lieuDit" name="d_lieuDit" data-col="Domicile – Lieu-dit / boîte postale"></div>
+    <div class="row">
+      <div class="f"><label for="d_cp">Code postal <span class="req">*</span></label><input type="text" id="d_cp" name="d_cp" required inputmode="numeric" maxlength="5" data-col="Domicile – Code postal"></div>
+      <div class="f"><label for="d_commune">Commune <span class="req">*</span></label><input type="text" id="d_commune" name="d_commune" required data-col="Domicile – Commune"></div>
+    </div>
+    <div class="f"><label for="distance">Distance entre votre domicile et le lieu de formation (en km, environ)</label><input type="number" id="distance" name="distance" min="0" step="1" data-col="Distance lieu de résidence – lieu de stage (km)"></div>
+
+    <div class="f"><label>Pendant la formation, habiterez-vous à une autre adresse ?</label>
+      <div class="choices inline">
+        <label><input type="radio" name="adresseStage" value="Oui" data-col="Adresse différente durant le stage"> Oui</label>
+        <label><input type="radio" name="adresseStage" value="Non" data-col="Adresse différente durant le stage"> Non</label>
+      </div></div>
+    <div id="blocAdrStage" class="hidden">
+      <div class="row3">
+        <div class="f"><label for="s_numVoie">N° de voie</label><input type="text" id="s_numVoie" name="s_numVoie" data-col="Adresse durant le stage – N° voie"></div>
+        <div class="f"><label for="s_typeVoie">Type de voie</label><input type="text" id="s_typeVoie" name="s_typeVoie" placeholder="Rue, chemin…" data-col="Adresse durant le stage – Type de voie"></div>
+        <div class="f"><label for="s_libelleVoie">Nom de la voie</label><input type="text" id="s_libelleVoie" name="s_libelleVoie" data-col="Adresse durant le stage – Libellé voie"></div>
       </div>
+      <div class="f"><label for="s_complement">Complément (appartement, bâtiment, lieu-dit)</label><input type="text" id="s_complement" name="s_complement" data-col="Adresse durant le stage – Complément"></div>
       <div class="row">
-        <div class="f"><label for="tel">Téléphone portable <span class="req">*</span></label><input type="tel" id="tel" name="tel" required autocomplete="tel" placeholder="0692 ..."></div>
-        <div class="f"><label for="email">Adresse e-mail</label><input type="email" id="email" name="email" autocomplete="email"></div>
+        <div class="f"><label for="s_cp">Code postal <span class="req">*</span></label><input type="text" id="s_cp" name="s_cp" inputmode="numeric" maxlength="5" data-col="Adresse durant le stage – Code postal" data-reqvis></div>
+        <div class="f"><label for="s_commune">Commune <span class="req">*</span></label><input type="text" id="s_commune" name="s_commune" data-col="Adresse durant le stage – Commune" data-reqvis></div>
       </div>
-    </fieldset>
+    </div>
 
-    <!-- 3. FORMATION -->
-    <fieldset>
-      <legend><span class="step">3</span>Votre formation</legend>
-      <div class="f"><label for="formation">Intitulé de la formation <span class="req">*</span></label><input type="text" id="formation" name="formation" required></div>
-      <div class="row">
-        <div class="f"><label for="lieuFormation">Lieu de la formation (commune) <span class="req">*</span></label><input type="text" id="lieuFormation" name="lieuFormation" required></div>
-        <div class="f"><label for="dateEntree">Date d'entrée en formation <span class="req">*</span></label><input type="date" id="dateEntree" name="dateEntree" required></div>
-      </div>
-      <div class="f"><label for="distance">Distance entre votre domicile et le lieu de formation (en km, environ)</label><input type="number" id="distance" name="distance" min="0" step="1"></div>
-    </fieldset>
+    <h3 class="sub">Régime de protection sociale (assurance maladie)</h3>
+    <div class="f"><label>À quel régime êtes-vous affilié(e) ? <span class="req">*</span></label>
+      <div class="choices">
+        <label><input type="radio" name="affiliation" value="Régime général (CGSS / CPAM)" required data-col="Affiliation"> Régime général (CGSS de La Réunion, CPAM) : c'est le cas le plus fréquent</label>
+        <label><input type="radio" name="affiliation" value="Régime des exploitants agricoles (MSA)" data-col="Affiliation"> MSA, en tant qu'exploitant(e) agricole ou proche d'un exploitant</label>
+        <label><input type="radio" name="affiliation" value="Régime des salariés agricoles (MSA)" data-col="Affiliation"> MSA, en tant que salarié(e) agricole</label>
+        <label><input type="radio" name="affiliation" value="Autre régime" data-col="Affiliation"> Autre régime</label>
+      </div></div>
+    <div class="f hidden indent" id="blocMsaExpl"><div class="choices">
+      <label><input type="radio" name="msaExpl" value="Associé d'exploitation" data-col="Affiliation – en tant que"> Associé(e) d'exploitation</label>
+      <label><input type="radio" name="msaExpl" value="Conjoint" data-col="Affiliation – en tant que"> Conjoint(e)</label>
+      <label><input type="radio" name="msaExpl" value="Exploitant" data-col="Affiliation – en tant que"> Exploitant(e)</label>
+      <label><input type="radio" name="msaExpl" value="Aide familial" data-col="Affiliation – en tant que"> Aide familial(e)</label>
+    </div></div>
+    <div class="f hidden indent" id="blocMsaSal"><div class="choices">
+      <label><input type="radio" name="msaSal" value="Salarié d'exploitation" data-col="Affiliation – en tant que"> Salarié(e) d'exploitation</label>
+      <label><input type="radio" name="msaSal" value="Salarié d'organisme agricole" data-col="Affiliation – en tant que"> Salarié(e) d'organisme agricole</label>
+    </div></div>
+    <div class="f hidden" id="blocRegimeAutre"><label for="regimeAutre">Précisez le régime</label><input type="text" id="regimeAutre" name="regimeAutre" data-col="Affiliation – autre régime"></div>
+    <div class="f choices"><label><input type="checkbox" name="ayantDroit" value="Oui" data-col="Non affilié à titre personnel (ayant droit)"> Je ne suis pas assuré(e) à mon nom : je suis rattaché(e) à la carte Vitale d'une autre personne (ayant droit)</label></div>
+    <div class="f"><label for="deptCaisse">Département de votre caisse d'assurance maladie <span class="req">*</span></label><input type="text" id="deptCaisse" name="deptCaisse" required value="974 La Réunion" data-col="Département caisse"></div>
+  </fieldset>
 
-    <!-- 4. SITUATION -->
-    <fieldset>
-      <legend><span class="step">4</span>Votre situation</legend>
+  <!-- ===================== 2. SITUATION DU STAGIAIRE (onglet DEFI) ===================== -->
+  <fieldset>
+    <legend><span class="step">2</span>Votre situation à l'entrée en formation</legend>
 
-      <div class="f"><label>Êtes-vous inscrit(e) à France Travail ? <span class="req">*</span></label>
-        <div class="choices" data-name="inscritFT">
-          <label><input type="radio" name="inscritFT" value="Oui" required> Oui</label>
-          <label><input type="radio" name="inscritFT" value="Non"> Non</label>
-        </div></div>
-      <div class="f hidden" id="blocIdFT"><label for="idFT">Votre identifiant France Travail</label><input type="text" id="idFT" name="idFT"></div>
+    <h3 class="sub">Niveau de formation</h3>
+    <div class="row">
+      <div class="f"><label for="derniereClasse">Dernière classe suivie</label>
+        <select id="derniereClasse" name="derniereClasse" data-col="Dernière classe suivie"><option value="">— Choisir —</option>
+          <option>Primaire, 6e, 5e, 4e, CPA, CPPN ou CLIPA</option>
+          <option>3e, ou 1re année de CAP / BEP</option>
+          <option>2nde, 1re, ou dernière année de CAP / BEP</option>
+          <option>Terminale</option>
+          <option>1 ou 2 années d'études après le bac</option>
+          <option>3 années d'études après le bac ou plus</option>
+        </select></div>
+      <div class="f"><label for="diplome">Diplôme le plus élevé obtenu</label>
+        <select id="diplome" name="diplome" data-col="Diplôme le plus élevé obtenu"><option value="">— Choisir —</option>
+          <option>Aucun diplôme</option><option>Brevet des collèges</option><option>CAP / BEP</option><option>Baccalauréat (général, technologique ou professionnel)</option>
+          <option>Bac + 2 (BTS, DUT, DEUG…)</option><option>Bac + 3 (licence, BUT…)</option><option>Bac + 4 ou plus</option><option>Diplôme étranger</option>
+        </select></div>
+    </div>
 
-      <div class="f"><label>Recevez-vous actuellement l'allocation chômage (ARE) de France Travail ? <span class="req">*</span><span class="help">Si vous recevez l'ARE, c'est France Travail qui vous rémunère pendant la formation, et non la Région.</span></label>
+    <div class="f"><label>Recevez-vous le RSA ?</label>
+      <div class="choices">
+        <label><input type="radio" name="rsa" value="Non" data-col="Bénéficiaire du RSA"> Non</label>
+        <label><input type="radio" name="rsa" value="Oui, à titre d'allocataire" data-col="Bénéficiaire du RSA"> Oui, le RSA est versé à mon nom (allocataire)</label>
+        <label><input type="radio" name="rsa" value="Oui, à titre d'ayant droit" data-col="Bénéficiaire du RSA"> Oui, je suis inclus(e) dans le RSA d'une autre personne (ayant droit)</label>
+      </div></div>
+
+    <h3 class="sub">Sans emploi : votre situation auprès de France Travail</h3>
+    <div class="f"><label>Êtes-vous inscrit(e) à France Travail ?</label>
+      <div class="choices inline">
+        <label><input type="radio" name="inscritFT" value="Oui" data-col="Inscrit à France Travail"> Oui</label>
+        <label><input type="radio" name="inscritFT" value="Non" data-col="Inscrit à France Travail"> Non</label>
+      </div></div>
+    <div id="blocFT" class="hidden">
+      <div class="f"><label for="idFT">Votre identifiant France Travail</label><input type="text" id="idFT" name="idFT" data-col="N° France Travail"></div>
+      <div class="f"><label>Inscrit(e) sans interruption depuis :</label>
         <div class="choices">
-          <label><input type="radio" name="are" value="Oui" required> Oui, je reçois l'ARE</label>
-          <label><input type="radio" name="are" value="Non"> Non, je ne reçois pas l'ARE</label>
-          <label><input type="radio" name="are" value="Ne sait pas"> Je ne sais pas</label>
+          <label><input type="radio" name="dureeFT" value="Moins de 6 mois" data-col="Inscrit en continu depuis"> Moins de 6 mois</label>
+          <label><input type="radio" name="dureeFT" value="6 à 11 mois" data-col="Inscrit en continu depuis"> 6 à 11 mois</label>
+          <label><input type="radio" name="dureeFT" value="12 à 23 mois" data-col="Inscrit en continu depuis"> 12 à 23 mois</label>
+          <label><input type="radio" name="dureeFT" value="24 mois et plus" data-col="Inscrit en continu depuis"> 24 mois et plus</label>
         </div></div>
-      <div class="note hidden" id="noteARE">Merci de l'avoir indiqué. Nous allons vérifier votre situation avec vous avant de déposer le dossier.</div>
+    </div>
 
-      <div class="f"><label>Recevez-vous le RSA ?</label>
-        <div class="choices">
-          <label><input type="radio" name="rsa" value="Oui"> Oui</label>
-          <label><input type="radio" name="rsa" value="Non"> Non</label>
-        </div></div>
+    <div class="f"><label>Recevez-vous une allocation de France Travail (ARE, ASS…) ?<span class="help">Si vous recevez l'ARE, c'est France Travail qui vous rémunère pendant la formation, et non la Région.</span></label>
+      <div class="choices">
+        <label><input type="radio" name="are" value="Indemnisé actuellement" data-col="Situation auprès de France Travail"> Oui, je reçois actuellement une allocation</label>
+        <label><input type="radio" name="are" value="Demande d'indemnisation en cours" data-col="Situation auprès de France Travail"> J'ai fait une demande d'indemnisation, elle est en cours</label>
+        <label><input type="radio" name="are" value="Plus indemnisé" data-col="Situation auprès de France Travail"> J'en ai reçu une, mais je ne la reçois plus</label>
+        <label><input type="radio" name="are" value="Jamais indemnisé" data-col="Situation auprès de France Travail"> Non, je n'ai jamais été indemnisé(e)</label>
+        <label><input type="radio" name="are" value="Ne sait pas" data-col="Situation auprès de France Travail"> Je ne sais pas</label>
+      </div></div>
+    <div class="f hidden" id="blocTitreARE"><label for="titreARE">Quelle allocation ?</label>
+      <select id="titreARE" name="titreARE" data-col="Indemnisé par France Travail au titre de"><option value=""></option><option>ARE (allocation chômage)</option><option>ASS (allocation de solidarité spécifique)</option><option>AREF (ARE formation)</option><option>Autre / je ne sais pas</option></select></div>
+    <div class="f hidden" id="blocFinARE"><label for="finARE">Depuis quelle date ne la recevez-vous plus ?</label><input type="date" id="finARE" name="finARE" data-col="Plus indemnisé depuis le"></div>
+    <div class="note hidden" id="noteARE">Merci de l'avoir indiqué. Nous allons vérifier votre situation avec vous avant de déposer le dossier.</div>
 
-      <div class="f"><label>Avez-vous une reconnaissance de travailleur handicapé (RQTH) en cours de validité ?</label>
-        <div class="choices">
-          <label><input type="radio" name="rqth" value="Oui"> Oui</label>
-          <label><input type="radio" name="rqth" value="Non"> Non</label>
-        </div></div>
+    <h3 class="sub">Activités antérieures</h3>
+    <div class="f"><label>Quelle phrase correspond à votre situation ?<span class="help">910 heures correspondent à environ 6 mois à temps plein, et 1 820 heures à environ 12 mois.</span></label>
+      <div class="choices">
+        <label><input type="radio" name="activites" value="Jamais salarié" data-col="Activités antérieures"> Je n'ai jamais été salarié(e)</label>
+        <label><input type="radio" name="activites" value="Activité salariée pendant une durée inférieure à 6 mois" data-col="Activités antérieures"> J'ai été salarié(e) moins de 6 mois au total</label>
+        <label><input type="radio" name="activites" value="Activité salariée pendant 6 mois ou 910 h sur 12 mois, ou 12 mois ou 1820 h sur 24 mois" data-col="Activités antérieures"> J'ai été salarié(e) au moins 6 mois (ou 910 heures) sur une période de 12 mois, ou au moins 12 mois (ou 1 820 heures) sur une période de 24 mois</label>
+        <label><input type="radio" name="activites" value="Stage d'une durée supérieure à un an et activité professionnelle durant trois ans ou plus" data-col="Activités antérieures"> J'ai fait un stage de plus d'un an et j'ai travaillé pendant 3 ans ou plus</label>
+        <label><input type="radio" name="activites" value="Ancien agent du service public, 6 mois ou 910 h sur 12 mois, ou 12 mois ou 1820 h sur 24 mois" data-col="Activités antérieures"> J'ai travaillé dans le service public (mairie, hôpital, État…) au moins 6 mois sur 12 mois, ou 12 mois sur 24 mois</label>
+      </div></div>
 
-      <div class="row">
-        <div class="f"><label for="situationFam">Situation familiale</label>
-          <select id="situationFam" name="situationFam"><option value="">— Choisir —</option><option>Célibataire</option><option>Marié(e) / Pacsé(e)</option><option>En concubinage</option><option>Séparé(e) / Divorcé(e)</option><option>Veuf / Veuve</option></select></div>
-        <div class="f"><label for="enfants">Nombre d'enfants</label><input type="number" id="enfants" name="enfants" min="0" step="1" value="0"></div>
+    <div class="f"><label>Votre parcours professionnel<span class="help">Indiquez vos emplois, stages et formations, mais aussi les périodes sans activité, du plus récent au plus ancien. Cochez « Sans activité » pour une période sans emploi.</span></label>
+      <div id="parcoursRows"></div>
+      <button type="button" class="add" data-add="parcours">+ Ajouter une période</button>
+      <input type="hidden" data-col="Parcours professionnel" data-lignes="parcours"></div>
+
+    <h3 class="sub">Situations spécifiques</h3>
+    <div class="f"><label>Vous êtes à la recherche d'un emploi et vous êtes dans l'une de ces situations (cochez ce qui vous concerne) :</label>
+      <div class="choices">
+        <label><input type="checkbox" name="sit_3enfants" value="Parent d'au moins 3 enfants" data-col="Situations spécifiques"> Je suis parent d'au moins 3 enfants</label>
+        <label><input type="checkbox" name="sit_separe3ans" value="Veuf(ve), divorcé(e), séparé(e) judiciairement depuis moins de 3 ans" data-col="Situations spécifiques"> Je suis veuf(ve), divorcé(e) ou séparé(e) par jugement depuis moins de 3 ans</label>
+        <label><input type="checkbox" name="sit_parentSeul" value="Veuf(ve), divorcé(e), séparé(e), abandonné(e), célibataire et assumant seul(e) la charge d'au moins un enfant résidant en France" data-col="Situations spécifiques"> Je suis veuf(ve), divorcé(e), séparé(e), abandonné(e) ou célibataire, et j'élève seul(e) au moins un enfant qui vit en France</label>
+        <label><input type="checkbox" name="sit_enceinte" value="Femme seule enceinte" data-col="Situations spécifiques"> Je suis une femme seule et enceinte</label>
+      </div></div>
+    <div class="f"><div class="choices">
+        <label><input type="checkbox" name="sit_rqth" value="Travailleur handicapé" data-col="Travailleur handicapé"> Je suis reconnu(e) travailleur handicapé (RQTH en cours de validité)</label>
+      </div></div>
+    <div class="f hidden indent" id="blocRqth"><div class="choices">
+        <label><input type="checkbox" name="sit_ijCpam" value="Percevra durant le stage des IJ maladie versées par la CPAM (CRP)" data-col="Travailleur handicapé – précisions"> Je recevrai des indemnités journalières maladie de la CPAM pendant la formation (centre de rééducation professionnelle)</label>
+        <label><input type="checkbox" name="sit_accidentTravail" value="Victime d'un accident du travail, contrat de travail suspendu" data-col="Travailleur handicapé – précisions"> J'ai eu un accident du travail (hors accident de trajet ou maladie professionnelle) et mon contrat de travail est suspendu</label>
+      </div></div>
+    <div class="f"><label for="travailleurNonSalarie">Êtes-vous travailleur non salarié (auto-entrepreneur, commerçant, artisan…) ?</label>
+      <select id="travailleurNonSalarie" name="travailleurNonSalarie" data-col="Travailleur non salarié"><option value="">Non</option><option>Auto-entrepreneur / micro-entrepreneur</option><option>Commerçant</option><option>Artisan</option><option>Profession libérale</option><option>Agriculteur</option><option>Autre</option></select></div>
+    <div class="f hidden" id="blocTnsPrecision"><label for="tnsPrecision">Précisez votre activité</label><input type="text" id="tnsPrecision" name="tnsPrecision" data-col="Travailleur non salarié – précisez"></div>
+    <div class="f"><label>Autre situation</label><div class="choices">
+        <label><input type="checkbox" name="sit_agriDiff" value="Bénéficie de l'aide aux agriculteurs en difficulté" data-col="Autre situation"> Je bénéficie de l'aide aux agriculteurs en difficulté</label>
       </div>
+      <input type="text" id="sit_autre" name="sit_autre" placeholder="Autre situation à signaler (facultatif)" data-col="Autre situation – précisez"></div>
 
-      <div class="f"><label>Avez-vous travaillé comme salarié(e) au moins 6 mois au cours des 12 derniers mois ?</label>
-        <div class="choices">
-          <label><input type="radio" name="salarie6m" value="Oui"> Oui</label>
-          <label><input type="radio" name="salarie6m" value="Non"> Non</label>
-        </div></div>
+    <h3 class="sub">Stages de formation rémunérés</h3>
+    <div class="f"><label>Avez-vous déjà suivi une formation rémunérée (ASP, Région, France Travail…) ?</label>
+      <div class="choices inline">
+        <label><input type="radio" name="formationAnt" value="Oui" data-col="Formation rémunérée antérieure"> Oui</label>
+        <label><input type="radio" name="formationAnt" value="Non" data-col="Formation rémunérée antérieure"> Non</label>
+      </div></div>
+    <div class="f hidden" id="blocFormAnt"><div id="stagesRows"></div>
+      <button type="button" class="add" data-add="stages">+ Ajouter une formation</button>
+      <input type="hidden" data-col="Stages de formation rémunérés" data-lignes="stages"></div>
 
-      <div class="f"><label for="parcours">Votre parcours professionnel <span class="req">*</span><span class="help">Vos derniers emplois, stages ou périodes sans emploi, avec les dates approximatives. Exemple : « 2023-2024 : agent d'entretien, mairie de Saint-Denis ; depuis 2024 : sans emploi ».</span></label>
-        <textarea id="parcours" name="parcours" required></textarea></div>
+    <h3 class="sub">Informations complémentaires</h3>
+    <div class="f"><label>Aurez-vous un emploi salarié pendant la formation ?<span class="help">Cumul de la rémunération de formation et d'un salaire</span></label>
+      <div class="choices inline">
+        <label><input type="radio" name="cumulSalaire" value="Oui" data-col="Cumul rémunération / salaire"> Oui</label>
+        <label><input type="radio" name="cumulSalaire" value="Non" data-col="Cumul rémunération / salaire"> Non</label>
+      </div></div>
+  </fieldset>
 
-      <div class="f"><label>Avez-vous déjà suivi une formation rémunérée (Région, ASP, France Travail) ?</label>
-        <div class="choices">
-          <label><input type="radio" name="formationAnt" value="Oui"> Oui</label>
-          <label><input type="radio" name="formationAnt" value="Non"> Non</label>
-        </div></div>
-      <div class="f hidden" id="blocFormAnt"><label for="formationAntDetail">Laquelle et en quelle année ?</label><input type="text" id="formationAntDetail" name="formationAntDetail"></div>
-    </fieldset>
+  <!-- ===================== 3. MODE DE PAIEMENT (onglet DEFI) ===================== -->
+  <fieldset>
+    <legend><span class="step">3</span>Votre compte bancaire</legend>
+    <div class="note">La rémunération est versée par virement sur <strong>un compte à votre nom</strong>. Recopiez les informations de votre RIB.</div>
+    <div class="f"><label for="titulaire">Titulaire du compte <span class="req">*</span><span class="help">Votre nom et prénom, comme sur le RIB</span></label><input type="text" id="titulaire" name="titulaire" required data-col="Titulaire du compte" data-upper></div>
+    <div class="f"><label for="iban">IBAN <span class="req">*</span><span class="help">Commence par FR76, 27 caractères</span></label><input type="text" id="iban" name="iban" required autocomplete="off" placeholder="FR76 ...." data-col="Numéro IBAN"></div>
+    <div class="f"><label for="bic">BIC <span class="req">*</span><span class="help">8 ou 11 lettres et chiffres, écrit sur le RIB</span></label><input type="text" id="bic" name="bic" required autocomplete="off" maxlength="11" data-col="Numéro BIC" data-upper></div>
+  </fieldset>
 
-    <!-- 5. DOCUMENTS -->
-    <fieldset>
-      <legend><span class="step">5</span>Vos documents</legend>
-      <div class="note">Formats acceptés : photo (JPG, PNG) ou PDF. Chaque document est converti automatiquement en PDF. Pour un recto verso, sélectionnez les deux photos en même temps.</div>
+  <!-- ===================== 4. FORMATION ===================== -->
+  <fieldset>
+    <legend><span class="step">4</span>Votre formation</legend>
+    <div class="f"><label for="formation">Intitulé de la formation <span class="req">*</span></label><input type="text" id="formation" name="formation" required data-col="Formation"></div>
+    <div class="row">
+      <div class="f"><label for="lieuFormation">Lieu de la formation (commune)</label><input type="text" id="lieuFormation" name="lieuFormation" data-col="Lieu de formation"></div>
+      <div class="f"><label for="dateEntree">Date d'entrée en formation</label><input type="date" id="dateEntree" name="dateEntree" data-col="Date d'entrée"></div>
+    </div>
+  </fieldset>
 
-      <div class="file" data-key="identite" data-req="1"><label>Pièce d'identité en cours de validité, recto et verso <span class="req">*</span><span class="help">Carte d'identité ou passeport (ou titre de séjour). Vous pouvez joindre deux photos pour le recto et le verso.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+  <!-- ===================== 5. DOCUMENTS ===================== -->
+  <fieldset>
+    <legend><span class="step">5</span>Vos documents</legend>
+    <div class="note">Formats acceptés : photo (JPG, PNG) ou PDF. Chaque document est converti automatiquement en PDF léger. Pour un recto verso, sélectionnez les deux photos en même temps.</div>
+    <div class="file" data-key="identite" data-req="1"><label>Pièce d'identité en cours de validité, recto et verso <span class="req">*</span><span class="help">Carte d'identité ou passeport (ou titre de séjour). Vous pouvez joindre deux photos pour le recto et le verso.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file" data-key="vitale"><label>Attestation de carte Vitale<span class="help">À votre nom, avec des droits en cours. Vous pouvez la télécharger sur votre compte ameli.fr. Une photo de la carte Vitale ne suffit pas. Si vous ne l'avez pas, envoyez quand même le formulaire : nous vous aiderons.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file" data-key="rib" data-req="1"><label>RIB à votre nom <span class="req">*</span><span class="help">Le compte doit être à votre nom. Le RIB d'une autre personne n'est pas accepté.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file" data-key="attestationFT"><label>Attestation France Travail de moins de 3 mois<span class="help">Attestation de situation (inscription, et indemnisation ou non-indemnisation), à télécharger sur votre espace francetravail.fr. Si vous ne l'avez pas, envoyez quand même le formulaire : nous vous aiderons.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file" data-key="domicile"><label>Justificatif de domicile<span class="help">Facture d'eau, d'électricité ou de téléphone de moins de 3 mois.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="livretFamille" id="fLivret"><label>Livret de famille<span class="help">Parce que vous avez 3 enfants ou plus.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="bulletins" id="fBulletins"><label>Bulletins de salaire<span class="help">Ceux qui prouvent vos 6 mois (ou 12 mois) de travail salarié.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="jugement" id="fJugement"><label>Jugement de divorce ou de séparation, ou acte de décès du conjoint<span class="help">Datant de moins de 3 ans.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="caf" id="fCaf"><label>Attestation CAF de moins de 3 mois</label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="grossesse" id="fGrossesse"><label>Certificat médical de grossesse</label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="rqthDoc" id="fRqth"><label>Notification RQTH (MDPH)</label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file hidden" data-key="decisionAnt" id="fDecisionAnt"><label>Décision de rémunération de votre formation précédente<span class="help">Si vous l'avez encore.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+    <div class="file" data-key="autres"><label>Autre document utile<span class="help">CV, certificat de travail, etc.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
+  </fieldset>
 
-      <div class="file" data-key="vitale" data-req="1"><label>Attestation de carte Vitale <span class="req">*</span><span class="help">À votre nom, avec des droits en cours. Vous pouvez la télécharger sur votre compte ameli.fr. Une photo de la carte Vitale ne suffit pas.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file" data-key="rib" data-req="1"><label>RIB à votre nom <span class="req">*</span><span class="help">Le compte doit être à votre nom. Le RIB d'une autre personne n'est pas accepté.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file" data-key="attestationFT" data-req="1"><label>Attestation France Travail de moins de 3 mois <span class="req">*</span><span class="help">Attestation de situation (inscription, et indemnisation ou non-indemnisation), à télécharger sur votre espace francetravail.fr.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file" data-key="domicile"><label>Justificatif de domicile<span class="help">Facture d'eau, d'électricité ou de téléphone de moins de 3 mois.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file hidden" data-key="livretFamille" id="fLivret"><label>Livret de famille<span class="help">Seulement si vous avez 3 enfants ou plus.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file hidden" data-key="bulletins" id="fBulletins"><label>Bulletins de salaire<span class="help">Ceux des 12 derniers mois, si vous avez été salarié(e) au moins 6 mois.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file hidden" data-key="rqthDoc" id="fRqth"><label>Notification RQTH (MDPH)</label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-
-      <div class="file" data-key="autres"><label>Autre document utile<span class="help">CV, décision d'une formation rémunérée antérieure, etc.</span></label><input type="file" accept="image/*,application/pdf" multiple><div class="st"></div></div>
-    </fieldset>
-
-    <!-- 6. QUESTIONS & ENVOI -->
-    <fieldset>
-      <legend><span class="step">6</span>Vos questions et l'envoi</legend>
-      <div class="f"><label for="questions">Avez-vous une question sur votre dossier ou votre inscription ?</label><textarea id="questions" name="questions" placeholder="Écrivez votre question ici. Nous vous répondrons par téléphone ou par e-mail."></textarea></div>
-      <div class="f choices">
-        <label><input type="checkbox" id="certif" required> <span>Je certifie que les informations données sont exactes. <span class="req">*</span></span></label>
-        <label><input type="checkbox" id="rgpd" required> <span>J'accepte que JT Conseil Formation utilise ces informations et documents pour constituer ma demande de rémunération auprès de l'ASP. <span class="req">*</span></span></label>
-      </div>
-      <p class="rgpd">Les données sont transmises uniquement à JT Conseil Formation et à l'Agence de Services et de Paiement (ASP) pour l'instruction de votre rémunération de stage. Elles sont conservées le temps nécessaire au traitement du dossier et au contrôle de la formation. Vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à contact@tbrgroup.fr.</p>
-      <button type="submit" id="btn">Envoyer ma pré-inscription</button>
-      <div id="msg" role="status" aria-live="polite"></div>
-    </fieldset>
+  <!-- ===================== 6. QUESTIONS & ENVOI ===================== -->
+  <fieldset>
+    <legend><span class="step">6</span>Vos questions et l'envoi</legend>
+    <div class="f"><label for="questions">Avez-vous une question sur votre dossier ou votre inscription ?</label><textarea id="questions" name="questions" placeholder="Écrivez votre question ici. Nous vous répondrons par téléphone ou par e-mail."></textarea></div>
+    <div class="f choices">
+      <label><input type="checkbox" id="certif"> <span>Je certifie sur l'honneur que les informations données sont exactes. <span class="req">*</span></span></label>
+      <label><input type="checkbox" id="rgpd"> <span>J'accepte que JT Conseil Formation utilise ces informations et documents pour constituer ma demande de rémunération auprès de l'ASP. <span class="req">*</span></span></label>
+    </div>
+    <p class="rgpd">Les données sont transmises uniquement à JT Conseil Formation et à l'Agence de Services et de Paiement (ASP) pour l'instruction de votre rémunération de stage. Elles sont conservées le temps nécessaire au traitement du dossier et au contrôle de la formation. Vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à contact@tbrgroup.fr.</p>
+    <button type="submit" id="btn">Envoyer ma pré-inscription</button>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </fieldset>
   </form>
 </main>
 <footer>SARL JT CONSEIL FORMATION · SIRET 910 304 567 00043 · 0692 40 30 33</footer>
 
 <script>
-/* === À RENSEIGNER : l'URL de déploiement de votre script Apps Script (se termine par /exec) === */
+/* === URL de déploiement du script Apps Script (se termine par /exec) === */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxgYdk1TJLaO-ikK6LmNI5l_vBkmWfYhPfb45yg_veUoPYOxEk9kINOXmAs0cblnPr/exec";
 
-const MAX_FILE = 8 * 1024 * 1024;   // 8 Mo par PDF
-const MAX_TOTAL = 35 * 1024 * 1024; // 35 Mo au total (limite Apps Script ~50 Mo)
+const MAX_FILE = 8 * 1024 * 1024;
+const MAX_TOTAL = 35 * 1024 * 1024;
 const form = document.getElementById("form");
-const files = {}; // key -> [{name,type,data}]
+const files = {};
+const $ = id => document.getElementById(id);
 
-/* --- affichages conditionnels --- */
+/* ---------- affichages conditionnels ---------- */
 function radioVal(n){const r=form.querySelector('input[name="'+n+'"]:checked');return r?r.value:"";}
-function toggle(id,show){document.getElementById(id).classList.toggle("hidden",!show);}
-form.addEventListener("change",()=>{
-  toggle("blocIdFT",radioVal("inscritFT")==="Oui");
-  toggle("noteARE",radioVal("are")==="Oui"||radioVal("are")==="Ne sait pas");
+function checked(n){const c=form.querySelector('input[name="'+n+'"]');return !!(c&&c.checked);}
+function toggle(id,show){$(id).classList.toggle("hidden",!show);}
+function majAffichage(){
+  toggle("blocNatAutre",radioVal("nationalite")==="Autre");
+  toggle("blocAdrStage",radioVal("adresseStage")==="Oui");
+  toggle("blocMsaExpl",radioVal("affiliation")==="Régime des exploitants agricoles (MSA)");
+  toggle("blocMsaSal",radioVal("affiliation")==="Régime des salariés agricoles (MSA)");
+  toggle("blocRegimeAutre",radioVal("affiliation")==="Autre régime");
+  toggle("blocFT",radioVal("inscritFT")==="Oui");
+  toggle("blocTitreARE",["Indemnisé actuellement","Plus indemnisé"].includes(radioVal("are")));
+  toggle("blocFinARE",radioVal("are")==="Plus indemnisé");
+  toggle("noteARE",["Indemnisé actuellement","Demande d'indemnisation en cours","Ne sait pas"].includes(radioVal("are")));
+  toggle("blocRqth",checked("sit_rqth"));
+  toggle("blocTnsPrecision",$("travailleurNonSalarie").value!=="");
   toggle("blocFormAnt",radioVal("formationAnt")==="Oui");
-  toggle("fLivret",(+document.getElementById("enfants").value||0)>=3);
-  toggle("fBulletins",radioVal("salarie6m")==="Oui");
-  toggle("fRqth",radioVal("rqth")==="Oui");
-});
+  toggle("fLivret",(+$("enfants").value||0)>=3||checked("sit_3enfants"));
+  const act=radioVal("activites");
+  toggle("fBulletins",act!==""&&act!=="Jamais salarié"&&act!=="Activité salariée pendant une durée inférieure à 6 mois");
+  toggle("fRqth",checked("sit_rqth"));
+  toggle("fJugement",checked("sit_separe3ans"));
+  toggle("fCaf",checked("sit_parentSeul"));
+  toggle("fGrossesse",checked("sit_enceinte"));
+  toggle("fDecisionAnt",radioVal("formationAnt")==="Oui");
+}
+form.addEventListener("change",majAffichage);
+form.addEventListener("input",majAffichage);
 
-/* --- préparation des fichiers (photos réduites pour l'envoi) --- */
+/* ---------- lignes répétables (comme dans DEFI) ---------- */
+const MODELES={
+  parcours:[["du","Du","date",1],["au","Au","date",1],["sansActivite","Sans activité (chômage, au foyer…)","checkbox",0],["activite","Activité (emploi, stage, formation)","text",1],["employeur","Nom de l'employeur (ou du centre de formation)","text",1],["adresseEmployeur","Adresse de l'employeur (ou du centre) : au moins la commune","text",1]],
+  stages:[["du","Du","date",1],["au","Au","date",1],["par","Rémunéré par","select",1,["l'ASP / la Région","France Travail","Autre"]],["preciser","Si « Autre », précisez","text",0],["centre","Au centre de formation","text",1],["objet","Intitulé de la formation (objet)","text",1]]
+};
+function ajouterLigne(type){
+  const box=document.createElement("div");box.className="rowbox";
+  const del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕ Supprimer";del.onclick=()=>box.remove();box.appendChild(del);
+  const grid=document.createElement("div");grid.className="row";
+  MODELES[type].forEach(([k,lib,t,req,opts])=>{
+    const f=document.createElement("div");f.className="f";
+    if(t==="checkbox"){
+      f.className="f choices";f.style.gridColumn="1/-1";
+      const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.dataset.k=k;
+      c.onchange=()=>box.querySelectorAll('[data-k="activite"],[data-k="employeur"],[data-k="adresseEmployeur"]').forEach(i=>{i.disabled=c.checked;if(c.checked){i.value="";i.classList.remove("invalid");}});
+      l.append(c,document.createTextNode(" "+lib));f.appendChild(l);
+    }else{
+      const l=document.createElement("label");l.textContent=lib;
+      if(req){const r=document.createElement("span");r.className="req";r.textContent=" *";l.appendChild(r);}
+      let i;
+      if(t==="select"){i=document.createElement("select");["— Choisir —",...opts].forEach((o,j)=>{const op=document.createElement("option");op.value=j?o:"";op.textContent=o;i.appendChild(op);});}
+      else{i=document.createElement("input");i.type=t;}
+      i.dataset.k=k;i.dataset.req=req?"1":"";f.append(l,i);
+    }
+    grid.appendChild(f);
+  });
+  box.appendChild(grid);$(type+"Rows").appendChild(box);
+}
+document.querySelectorAll("button.add").forEach(b=>b.addEventListener("click",()=>ajouterLigne(b.dataset.add)));
+ajouterLigne("parcours");ajouterLigne("stages");
+const frDate=iso=>iso?iso.split("-").reverse().join("/"):"";
+function ligneVide(box){return [...box.querySelectorAll("[data-k]")].every(i=>i.type==="checkbox"?!i.checked:!i.value.trim());}
+function lignesTexte(type){
+  return [...document.querySelectorAll('#'+type+'Rows .rowbox')].filter(box=>!ligneVide(box)).map(box=>{
+    const o={};box.querySelectorAll("[data-k]").forEach(i=>{o[i.dataset.k]=i.type==="checkbox"?i.checked:i.value.trim();});
+    if(type==="parcours") return "Du "+frDate(o.du)+" au "+frDate(o.au)+" : "+(o.sansActivite?"SANS ACTIVITÉ":o.activite+" – "+o.employeur+" – "+o.adresseEmployeur);
+    return "Du "+frDate(o.du)+" au "+frDate(o.au)+" : par "+(o.par==="Autre"&&o.preciser?o.preciser:o.par)+" – au centre de "+o.centre+" – objet : "+o.objet;
+  }).join("\n");
+}
+
+/* ---------- conversion des pièces en PDF léger ---------- */
 function readAsDataURL(f){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(f);});}
 async function imageToJpegBytes(file){
   const url=await readAsDataURL(file);
   const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("Impossible de lire l'image « "+file.name+" ». Prenez une photo au format JPG ou PNG."));i.src=url;});
-  /* Compression progressive : vise environ 200 Ko par page, en restant lisible */
-  const essais=[[1400,0.6],[1200,0.5],[1000,0.45]];
-  let b64="";
+  const essais=[[1400,0.6],[1200,0.5],[1000,0.45]];let b64="";
   for(const [max,q] of essais){
     const s=Math.min(1,max/Math.max(img.width,img.height));
     const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
@@ -245,10 +452,9 @@ async function imageToJpegBytes(file){
   }
   return Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
 }
-/* Regroupe toutes les photos / PDF d'une pièce dans un seul PDF (format A4) */
 async function buildPdf(fileList){
   if(!window.PDFLib) throw new Error("La conversion en PDF n'a pas pu se charger. Vérifiez votre connexion internet et rechargez la page.");
-  const {PDFDocument}=PDFLib, out=await PDFDocument.create(), A4=[595.28,841.89], m=28;
+  const {PDFDocument}=PDFLib,out=await PDFDocument.create(),A4=[595.28,841.89],m=28;
   for(const f of fileList){
     if(f.type==="application/pdf"){
       if(f.size>MAX_FILE) throw new Error("Le fichier « "+f.name+" » dépasse 8 Mo.");
@@ -256,15 +462,14 @@ async function buildPdf(fileList){
       (await out.copyPages(src,src.getPageIndices())).forEach(pg=>out.addPage(pg));
     }else if(f.type.startsWith("image/")||/\.(jpe?g|png|heic|webp)$/i.test(f.name)){
       const jpg=await out.embedJpg(await imageToJpegBytes(f));
-      const page=out.addPage(A4), k=Math.min((A4[0]-2*m)/jpg.width,(A4[1]-2*m)/jpg.height);
-      const w=jpg.width*k,h=jpg.height*k;
+      const page=out.addPage(A4),k=Math.min((A4[0]-2*m)/jpg.width,(A4[1]-2*m)/jpg.height),w=jpg.width*k,h=jpg.height*k;
       page.drawImage(jpg,{x:(A4[0]-w)/2,y:A4[1]-m-h,width:w,height:h});
     }else throw new Error("Format non accepté : « "+f.name+" ». Utilisez une photo ou un PDF.");
   }
   return out.saveAsBase64({useObjectStreams:true});
 }
 document.querySelectorAll(".file").forEach(box=>{
-  const input=box.querySelector("input[type=file]"), st=box.querySelector(".st"), key=box.dataset.key;
+  const input=box.querySelector("input[type=file]"),st=box.querySelector(".st"),key=box.dataset.key;
   input.addEventListener("change",async()=>{
     st.style.color="";st.textContent="Conversion en PDF…";box.classList.remove("done");files[key]=[];
     try{
@@ -278,48 +483,91 @@ document.querySelectorAll(".file").forEach(box=>{
   });
 });
 
-/* --- validation --- */
+/* ---------- contrôles ---------- */
+function nirValide(v){
+  if(!/^[1-478][0-9]{4}[0-9][0-9AB][0-9]{8}$/.test(v)) return false;
+  const corps=v.slice(0,13).replace("2A","19").replace("2B","18");
+  return 97-Number(BigInt(corps)%97n)===Number(v.slice(13));
+}
+function ibanValide(v){
+  if(!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(v)) return false;
+  const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);
+  return BigInt(r)%97n===1n;
+}
+const visible=el=>!el.closest(".hidden");
 function validate(){
   let first=null;
   form.querySelectorAll(".error").forEach(e=>e.remove());
   form.querySelectorAll(".invalid").forEach(e=>e.classList.remove("invalid"));
   const fail=(el,msg)=>{el.classList.add("invalid");const d=document.createElement("div");d.className="error";d.textContent=msg;(el.closest(".f")||el.parentNode).appendChild(d);if(!first)first=el;};
-  form.querySelectorAll("input[required]:not([type=radio]):not([type=checkbox]),select[required],textarea[required]").forEach(el=>{if(!el.value.trim())fail(el,"Ce champ est obligatoire.");});
-  ["inscritFT","are"].forEach(n=>{if(!radioVal(n)){const el=form.querySelector('input[name="'+n+'"]');fail(el.closest(".choices"),"Merci de choisir une réponse.");}});
-  const nir=document.getElementById("nir"),n=nir.value.replace(/\s/g,"");
-  if(n&&!/^[1-478][0-9]{5}[0-9AB][0-9]{8}$/i.test(n))fail(nir,"Le numéro doit comporter 15 caractères (voir votre carte Vitale).");
-  const cp=document.getElementById("cp");if(cp.value&&!/^\d{5}$/.test(cp.value))fail(cp,"Le code postal comporte 5 chiffres.");
+  form.querySelectorAll("input[required]:not([type=radio]):not([type=checkbox]),select[required],textarea[required],[data-reqvis]").forEach(el=>{if(visible(el)&&!el.value.trim())fail(el,"Ce champ est obligatoire.");});
+  new Set([...form.querySelectorAll("input[type=radio][required]")].map(r=>r.name)).forEach(n=>{const el=form.querySelector('input[name="'+n+'"]');if(visible(el)&&!radioVal(n))fail(el.closest(".choices"),"Merci de choisir une réponse.");});
+  const nir=$("nir"),n=nir.value.replace(/\s/g,"").toUpperCase();
+  if(n&&!nirValide(n))fail(nir,"Ce numéro ne semble pas correct : vérifiez les 15 chiffres sur votre carte Vitale.");
+  [$("d_cp"),$("s_cp")].forEach(cp=>{if(visible(cp)&&cp.value&&!/^\d{5}$/.test(cp.value))fail(cp,"Le code postal comporte 5 chiffres.");});
+  const iban=$("iban"),ib=iban.value.replace(/\s/g,"").toUpperCase();
+  if(ib&&!ibanValide(ib))fail(iban,"Cet IBAN ne semble pas correct : vérifiez-le sur votre RIB.");
+  const bic=$("bic");if(bic.value&&!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/i.test(bic.value.trim()))fail(bic,"Le BIC comporte 8 ou 11 lettres et chiffres.");
+  const ec=$("enfantsCharge");if((+ec.value||0)>(+$("enfants").value||0))fail(ec,"Le nombre d'enfants à charge ne peut pas dépasser le nombre d'enfants.");
+  const verifLignes=type=>{let k=0;document.querySelectorAll('#'+type+'Rows .rowbox').forEach(box=>{
+      if(ligneVide(box))return;k++;
+      box.querySelectorAll('[data-k]').forEach(i=>{if(i.dataset.req&&!i.disabled&&!i.value.trim())fail(i,"À compléter.");});
+      const du=box.querySelector('[data-k="du"]').value,au=box.querySelector('[data-k="au"]').value;
+      if(du&&au&&au<du)fail(box.querySelector('[data-k="au"]'),"La date de fin est avant la date de début.");});return k;};
+  verifLignes("parcours");
+  if(radioVal("formationAnt")==="Oui")verifLignes("stages");
   document.querySelectorAll('.file[data-req="1"]').forEach(b=>{if(!(files[b.dataset.key]||[]).length)fail(b,"Ce document est obligatoire.");});
-  ["certif","rgpd"].forEach(id=>{const c=document.getElementById(id);if(!c.checked)fail(c.parentNode,"Merci de cocher cette case.");});
+  ["certif","rgpd"].forEach(id=>{const c=$(id);if(!c.checked)fail(c.parentNode,"Merci de cocher cette case.");});
   if(first){first.scrollIntoView({behavior:"smooth",block:"center"});return false;}
   return true;
 }
 
-/* --- envoi --- */
+/* ---------- collecte, dans l'ordre des onglets DEFI ---------- */
+function collecter(){
+  const champs=[],index={};
+  form.querySelectorAll("[data-col]").forEach(el=>{
+    const col=el.dataset.col;
+    if(!(col in index)){index[col]=champs.length;champs.push([col,""]);}
+    if(!visible(el))return;
+    let v="";
+    if(el.dataset.lignes)v=lignesTexte(el.dataset.lignes);
+    else if(el.type==="radio"||el.type==="checkbox"){if(el.checked)v=el.value;}
+    else if(el.type==="date")v=frDate(el.value);
+    else v=el.value.trim();
+    if(el.hasAttribute("data-upper"))v=v.toUpperCase();
+    if(el.id==="nir"||el.id==="iban")v=v.replace(/\s/g,"").toUpperCase();
+    if(v!==""){const c=champs[index[col]];c[1]=c[1]?c[1]+" ; "+v:v;}
+  });
+  return champs;
+}
+
+/* ---------- envoi ---------- */
 form.addEventListener("submit",async ev=>{
   ev.preventDefault();
-  const msg=document.getElementById("msg");msg.className="";msg.style.display="none";
+  const msg=$("msg");msg.className="";msg.style.display="none";
   if(!validate())return;
-  const data={};
-  new FormData(form).forEach((v,k)=>{data[k]=v;});
-  data.nir=data.nir.replace(/\s/g,"");
   const docs={};let total=0;
   Object.keys(files).forEach(k=>{const box=form.querySelector('.file[data-key="'+k+'"]');if(box.classList.contains("hidden"))return;docs[k]=files[k];files[k].forEach(f=>total+=f.data.length*0.75);});
-  if(total>MAX_TOTAL){msg.className="ko";msg.textContent="Les documents sont trop lourds pour un seul envoi. Envoyez plutôt des photos que des PDF scannés, ou contactez-nous au 0692 40 30 33.";return;}
-  const btn=document.getElementById("btn");btn.disabled=true;btn.textContent="Envoi en cours… ne fermez pas la page";
+  if(total>MAX_TOTAL){msg.className="ko";msg.textContent="Les documents sont trop lourds pour un seul envoi. Envoyez plutôt des photos que des PDF scannés, ou appelez le 0692 40 30 33.";return;}
+  const cles={nom:($("nomUsage").value.trim()||$("nomNaissance").value.trim()).toUpperCase(),prenom:$("prenom").value.trim(),
+    tel:$("telPortable").value.trim(),formation:$("formation").value.trim(),lieuFormation:$("lieuFormation").value.trim(),
+    dateEntree:frDate($("dateEntree").value),are:radioVal("are"),enfants:+$("enfants").value||0,trois:checked("sit_3enfants"),
+    questions:$("questions").value.trim()};
+  const btn=$("btn");btn.disabled=true;btn.textContent="Envoi en cours… ne fermez pas la page";
   try{
-    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"preinscription",data,docs})});
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({type:"preinscription",version:2,champs:collecter(),cles,docs})});
     form.querySelectorAll("fieldset").forEach(f=>f.style.display="none");
-    msg.className="ok";msg.style.display="block";
-    msg.innerHTML="<strong>Merci, votre pré-inscription a bien été envoyée.</strong><br>Nous allons préparer votre dossier et vous recontacter si un document manque. Pour toute question : 0692 40 30 33.";
-    form.querySelector("fieldset:last-of-type").style.display="block";
-    form.querySelector("fieldset:last-of-type").querySelectorAll(".f,.rgpd,button").forEach(e=>e.style.display="none");
+    const last=form.querySelector("fieldset:last-of-type");last.style.display="block";
+    last.querySelectorAll(".f,.rgpd,button").forEach(e=>e.style.display="none");
+    msg.className="ok";msg.innerHTML="<strong>Merci, votre pré-inscription a bien été envoyée.</strong><br>Nous allons préparer votre dossier et vous recontacter si un document manque. Pour toute question : 0692 40 30 33.";
     window.scrollTo({top:0,behavior:"smooth"});
   }catch(e){
     btn.disabled=false;btn.textContent="Envoyer ma pré-inscription";
     msg.className="ko";msg.textContent="L'envoi n'a pas abouti. Vérifiez votre connexion internet et réessayez. Si le problème continue, appelez le 0692 40 30 33.";
   }
 });
+majAffichage();
 </script>
 </body>
 </html>
